@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>헬스 스타트 · 데일리 루틴 & 기구 가이드</title>
+  <!-- PWA & 모바일 앱 설정 -->
+  <meta name="theme-color" content="#faf7f2" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="헬스 스타트" />
+  <link id="pwaManifest" rel="manifest" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans KR & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #faf7f2;
+      color: #292524;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-32">
+
+  <!-- 상단 고정 헤더 -->
+  <header class="sticky top-0 z-30 bg-[#faf7f2]/95 backdrop-blur-md border-b border-stone-200/80 shadow-sm">
+    <div class="max-w-lg mx-auto px-4 pt-3.5 pb-3">
+      <!-- 타이틀 & 초기화 버튼 -->
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <span id="programBadge" class="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-orange-700 bg-orange-100 border border-orange-200 px-2.5 py-0.5 rounded-full">
+            <span class="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse"></span>
+            입문자 · 주 5회 추천
+          </span>
+          <h1 class="text-xl font-extrabold text-stone-900 mt-1 tracking-tight">헬스 스타트</h1>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="installAppBtn" class="text-xs font-bold text-white bg-orange-500 hover:bg-orange-600 px-3 py-2 rounded-xl transition active:scale-95 shadow-sm">
+            앱 설치
+          </button>
+          <button id="resetProgressBtn" class="text-xs font-semibold text-stone-600 hover:text-stone-900 bg-white hover:bg-stone-100 border border-stone-200 px-3 py-2 rounded-xl transition active:scale-95 shadow-sm">
+            기록 초기화
+          </button>
+        </div>
+      </div>
+
+      <!-- 난이도 선택 (입문자 / 중급자 / 상급자) -->
+      <div id="levelSelector" class="grid grid-cols-3 gap-1 bg-stone-200/70 p-1 rounded-2xl mb-2.5">
+        <!-- JS로 생성 -->
+      </div>
+
+      <!-- 루틴 모드 선택 (입문 5일 / 주 3회 전신 / 2분할 / 하체 집중 / 다이어트 / 기구 없음) -->
+      <div id="programSelector" class="flex gap-1.5 overflow-x-auto no-scrollbar mb-2.5 pb-0.5">
+        <!-- JS로 생성 -->
+      </div>
+
+      <!-- 요일/Day 탭 선택 -->
+      <div id="dayTabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <!-- JS로 생성 -->
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 -->
+  <main class="max-w-lg mx-auto px-4 pt-4">
+    <!-- 오늘의 루틴 요약 카드 -->
+    <section id="daySummaryCard" class="bg-gradient-to-br from-amber-50 to-orange-50/80 border border-orange-200/70 rounded-3xl p-4 mb-4 shadow-sm">
+      <!-- JS로 생성 -->
+    </section>
+
+    <!-- 난이도별 코칭 팁 배너 -->
+    <section id="levelTipBanner" class="bg-white border border-stone-200/80 rounded-2xl px-3.5 py-2.5 mb-4 flex items-start gap-2.5 shadow-sm">
+      <!-- JS로 생성 -->
+    </section>
+
+    <!-- 운동 카드 리스트 -->
+    <section id="exerciseList" class="space-y-3.5">
+      <!-- JS로 생성 -->
+    </section>
+  </main>
+
+  <!-- 하단 플로팅 휴식 타이머 -->
+  <div id="restTimerBar" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-lg z-40">
+    <div class="bg-stone-800 text-amber-50 rounded-3xl px-4 py-3 shadow-xl shadow-stone-900/20 border border-stone-700 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="timerToggleBtn" class="w-10 h-10 shrink-0 rounded-2xl bg-orange-500 hover:bg-orange-400 text-white flex items-center justify-center transition active:scale-95 shadow-md" aria-label="타이머 시작/일시정지">
+          <svg id="timerPlayIcon" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          <svg id="timerPauseIcon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+          </svg>
+        </button>
+        <div class="min-w-0">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-stone-400">휴식 타이머</div>
+          <div id="timerDisplay" class="text-xl font-extrabold tabular-nums leading-tight text-amber-50">01:00</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="adjustTimer(-15)" class="px-2.5 py-2 rounded-xl bg-stone-700 hover:bg-stone-600 text-xs font-bold transition active:scale-95">-15</button>
+        <button onclick="adjustTimer(15)" class="px-2.5 py-2 rounded-xl bg-stone-700 hover:bg-stone-600 text-xs font-bold transition active:scale-95">+15</button>
+        <button onclick="resetTimer(60)" class="p-2 rounded-xl bg-stone-700 hover:bg-stone-600 text-stone-200 transition active:scale-95" aria-label="타이머 리셋">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 기구 사용법 모달 -->
+  <div id="guideModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-stone-900/50 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-[#faf7f2] w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] overflow-y-auto shadow-2xl border border-stone-200 animate-slide-up">
+      <div class="sticky top-0 bg-[#faf7f2]/95 backdrop-blur-md px-5 py-4 border-b border-stone-200 flex items-center justify-between z-10">
+        <div>
+          <span id="modalMuscle" class="text-[11px] font-bold text-orange-700 bg-orange-100 px-2.5 py-0.5 rounded-full">부위</span>
+          <h3 id="modalTitle" class="text-lg font-extrabold text-stone-900 mt-1">운동 이름</h3>
+        </div>
+        <button onclick="closeModal('guideModal')" class="w-9 h-9 rounded-full bg-white border border-stone-200 text-stone-600 hover:text-stone-900 flex items-center justify-center transition active:scale-95" aria-label="닫기">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <!-- 인라인 SVG 기구 일러스트 영역 -->
+        <div id="modalSvgContainer" class="bg-gradient-to-br from-amber-50 to-orange-100/60 border border-orange-200/70 rounded-2xl p-4 flex flex-col items-center justify-center">
+          <!-- JS로 삽입 -->
+        </div>
+
+        <div class="bg-white border border-stone-200/80 rounded-2xl p-4">
+          <div class="text-xs font-extrabold text-orange-700 uppercase tracking-wider mb-1.5">1. 기구 세팅</div>
+          <p id="modalSetup" class="text-sm text-stone-700 leading-relaxed"></p>
+        </div>
+
+        <div class="bg-white border border-stone-200/80 rounded-2xl p-4">
+          <div class="text-xs font-extrabold text-orange-700 uppercase tracking-wider mb-2">2. 동작 순서</div>
+          <ol id="modalSteps" class="space-y-2 text-sm text-stone-700 list-decimal list-inside leading-relaxed"></ol>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-emerald-50/80 border border-emerald-200/70 rounded-2xl p-3.5">
+            <div class="text-xs font-extrabold text-emerald-800 mb-1">호흡법</div>
+            <p id="modalBreathing" class="text-xs text-emerald-900/90 leading-relaxed"></p>
+          </div>
+          <div class="bg-amber-50/90 border border-amber-200/80 rounded-2xl p-3.5">
+            <div class="text-xs font-extrabold text-amber-800 mb-1">주의 포인트</div>
+            <p id="modalTips" class="text-xs text-amber-900/90 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 대안 운동 선택 모달 -->
+  <div id="altModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-stone-900/50 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-[#faf7f2] w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[85vh] overflow-y-auto shadow-2xl border border-stone-200 animate-slide-up">
+      <div class="sticky top-0 bg-[#faf7f2]/95 backdrop-blur-md px-5 py-4 border-b border-stone-200 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full">기구 대기 시 추천</span>
+          <h3 id="altModalTitle" class="text-lg font-extrabold text-stone-900 mt-1">대안 운동 선택</h3>
+        </div>
+        <button onclick="closeModal('altModal')" class="w-9 h-9 rounded-full bg-white border border-stone-200 text-stone-600 hover:text-stone-900 flex items-center justify-center transition active:scale-95" aria-label="닫기">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div id="altModalBody" class="p-5 space-y-3">
+        <!-- JS로 삽입 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 기록 초기화 확인 모달 (alert/confirm 대체) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 backdrop-blur-sm p-4">
+    <div class="bg-[#faf7f2] w-full max-w-xs rounded-3xl p-5 shadow-2xl border border-stone-200 text-center animate-slide-up">
+      <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M12 3a9 9 0 100 18 9 9 0 000-18z"/>
+        </svg>
+      </div>
+      <h3 class="text-base font-extrabold text-stone-900">기록을 초기화할까요?</h3>
+      <p class="text-xs text-stone-600 mt-1.5 leading-relaxed">체크한 세트와 교체한 대안 운동 기록이 모두 처음 상태로 돌아가요.</p>
+      <div class="grid grid-cols-2 gap-2 mt-4">
+        <button onclick="closeModal('confirmModal')" class="py-2.5 rounded-xl bg-white border border-stone-200 text-xs font-bold text-stone-700 hover:bg-stone-100 transition active:scale-95">취소</button>
+        <button id="confirmResetActionBtn" class="py-2.5 rounded-xl bg-orange-500 text-white text-xs font-bold hover:bg-orange-600 transition active:scale-95 shadow-sm">초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 앱 설치 안내 모달 -->
+  <div id="installModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-stone-900/50 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-[#faf7f2] w-full max-w-sm rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-stone-200 animate-slide-up">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-orange-500 text-white flex items-center justify-center shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-stone-900">홈 화면에 앱 설치</h3>
+            <p class="text-[11px] text-stone-500">전체 화면 앱처럼 바로 실행할 수 있어요</p>
+          </div>
+        </div>
+        <button onclick="closeModal('installModal')" class="w-8 h-8 rounded-full bg-white border border-stone-200 text-stone-600 flex items-center justify-center active:scale-95" aria-label="닫기">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-2.5 text-xs text-stone-700 leading-relaxed">
+        <div class="bg-white border border-stone-200/80 rounded-2xl p-3.5">
+          <div class="font-extrabold text-orange-700 mb-1">안드로이드 (Chrome)</div>
+          <ol class="list-decimal list-inside space-y-1">
+            <li>우측 상단 메뉴(<strong>⋮</strong>) 버튼을 누릅니다.</li>
+            <li><strong>앱 설치</strong> 또는 <strong>홈 화면에 추가</strong>를 선택합니다.</li>
+          </ol>
+        </div>
+        <div class="bg-white border border-stone-200/80 rounded-2xl p-3.5">
+          <div class="font-extrabold text-stone-800 mb-1">아이폰 (Safari)</div>
+          <ol class="list-decimal list-inside space-y-1">
+            <li>하단 <strong>공유 버튼(□↑)</strong>을 누릅니다.</li>
+            <li><strong>홈 화면에 추가</strong>를 선택합니다.</li>
+          </ol>
+        </div>
+        <p class="text-[11px] text-stone-500 bg-amber-50/90 border border-amber-200/70 rounded-xl px-3 py-2">
+          ※ 미리보기 화면에서는 브라우저가 자동 설치를 제한합니다. 파일을 <strong>Netlify Drop</strong>이나 <strong>GitHub Pages</strong>에 올려 HTTPS 주소로 열면 바로 설치할 수 있어요.
+        </p>
+      </div>
+
+      <button onclick="closeModal('installModal')" class="w-full mt-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-900 text-amber-50 text-xs font-bold transition active:scale-95">
+        확인
+      </button>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-300">
+    <div id="toastText" class="bg-stone-800 text-amber-50 text-xs font-bold px-4 py-2.5 rounded-full shadow-lg border border-stone-700 whitespace-nowrap"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 기구/동작 인라인 SVG 일러스트 (따뜻한 크림·오렌지 톤)
+    // =========================================================================
+    function getExerciseSvg(key) {
+      const svgs = {
+        legpress: `
+          <svg viewBox="0 0 240 120" class="w-full max-w-[260px] h-auto" aria-label="레그 프레스 일러스트">
+            <rect x="20" y="96" width="200" height="6" rx="3" fill="#d6d3d1"/>
+            <path d="M55 96 L85 52 L115 96" stroke="#78716c" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <rect x="52" y="46" width="46" height="10" rx="5" fill="#ea580c" transform="rotate(-25 75 51)"/>
+            <rect x="165" y="28" width="12" height="58" rx="4" fill="#57534e" transform="rotate(20 171 57)"/>
+            <circle cx="88" cy="36" r="10" fill="#fb923c"/>
+            <path d="M88 46 L108 68 L145 55 L168 48" stroke="#292524" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M138 30 L160 22" stroke="#ea580c" stroke-width="3" marker-end="url(#arrowOrange)"/>
+            <defs><marker id="arrowOrange" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#ea580c"/></marker></defs>
+          </svg>`,
+        squat: `
+          <svg viewBox="0 0 240 120" class="w-full max-w-[260px] h-auto" aria-label="스쿼트 일러스트">
+            <rect x="30" y="100" width="180" height="6" rx="3" fill="#d6d3d1"/>
+            <circle cx="120" cy="24" r="10" fill="#fb923c"/>
+            <path d="M120 34 L106 62 L134 74 L126 100" stroke="#292524" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M112 42 L138 50" stroke="#ea580c" stroke-width="6" stroke-linecap="round"/>
+            <rect x="134" y="42" width="12" height="16" rx="3" fill="#78716c"/>
+            <path d="M82 54 L82 78" stroke="#ea580c" stroke-width="3" stroke-dasharray="4 3"/>
+            <polygon points="77,76 87,76 82,84" fill="#ea580c"/>
+          </svg>`,
+        chestpress: `
+          <svg viewBox="0 0 240 120" class="w-full max-w-[260px] h-auto" aria-label="체스트 프레스 일러스트">
+            <rect x="25" y="96" width="190" height="6" rx="3" fill="#d6d3d1"/>
+            <rect x="75" y="34" width="12" height="62" rx="4" fill="#57534e"/>
+            <rect x="75" y="70" width="38" height="10" rx="5" fill="#78716c"/>
+            <circle cx="96" cy="28" r="10" fill="#fb923c"/>
+            <path d="M96 38 L96 72 L124 72 L128 96" stroke="#292524" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M98 48 L148 48" stroke="#ea580c" stroke-width="6" stroke-linecap="round"/>
+            <rect x="148" y="34" width="8" height="28" rx="4" fill="#57534e"/>
+            <path d="M164 48 L184 48" stroke="#ea580c" stroke-width="3" stroke-dasharray="4 3"/>
+            <polygon points="182,43 182,53 190,48" fill="#ea580c"/>
+          </svg>`,
+        latpull: `
+          <svg viewBox="0 0 240 120" class="w-full max-w-[260px] h-auto" aria-label="랫 풀다운 일러스트">
+            <rect x="25" y="98" width="190" height="6" rx="3" fill="#d6d3d1"/>
+            <path d="M120 14 L120 26" stroke="#57534e" stroke-width="4"/>
+            <rect x="72" y="24" width="96" height="6" rx="3" fill="#ea580c"/>
+            <circle cx="120" cy="48" r="9" fill="#fb923c"/>
+            <path d="M120 57 L120 82 L102 82 L102 98 M120 82 L138 82 L138 98" stroke="#292524" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M120 62 L92 42 L88 27 M120 62 L148 42 L152 27" stroke="#292524" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M174 28 L174 52" stroke="#ea580c" stroke-width="3"/>
+            <polygon points="169,50 179,50 174,58" fill="#ea580c"/>
+          </svg>`,
+        row: `
+          <svg viewBox="0 0 240 120" class="w-full max-w-[260px] h-auto" aria-label="시티드 로우 일러스트">
+            <rect x="25" y="96" width="190" height="6" rx="3" fill="#d6d3d1"/>
+            <rect x="65" y="72" width="44" height="10" rx="4" fill="#78716c"/>
+            <rect x="172" y="24" width="12" height="72" rx="4" fill="#57534e"/>
+            <line x1="172" y1="54" x2="122" y2="54" stroke="#78716c" stroke-width="3" stroke-dasharray="4 2"/>
+            <circle cx="88" cy="30" r="10" fill="#fb923c"/>
+            <path d="M88 40 L88 72 L128 72 L168 62" stroke="#292524" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M88 48 L122 54" stroke="#ea580c" stroke-width="6" stroke-linecap="round"/>
+            <path d="M132 38 L106 38" stroke="#ea580c" stroke-width="3"/>
+            <polygon points="108,33 108,43 100,38" fill="#ea580c"/>
+          </svg>`,
+        shoulder: `
+          <svg viewBox="0 0 240 120" class="w-full max-w-[260px] h-auto" aria-label="숄더 프레스 일러스트">
+            <rect x="25" y="98" width="190" height="6" rx="3" fill="#d6d3d1"/>
+            <rect x="114" y="42" width="12" height="56" rx="4" fill="#78716c"/>
+            <circle cx="120" cy="40" r="10" fill="#fb923c"/>
+            <path d="M120 50 L120 82" stroke="#292524" stroke-width="7" stroke-linecap="round"/>
+            <path d="M120 56 L92 50 L92 28 M120 56 L148 50 L148 28" stroke="#292524" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <rect x="82" y="22" width="20" height="8" rx="4" fill="#ea580c"/>
+            <rect x="138" y="22" width="20" height="8" rx="4" fill="#ea580c"/>
+            <path d="M174 44 L174 22" stroke="#ea580c" stroke-width="3"/>
+            <polygon points="169,24 179,24 174,16" fill="#ea580c"/>
+          </svg>`,
+        curl: `
+          <svg viewBox="0 0 240 120" class="w-full max-w-[260px] h-auto" aria-label="컬 운동 일러스트">
+            <rect x="25" y="98" width="190" height="6" rx="3" fill="#d6d3d1"/>
+            <circle cx="108" cy="26" r="10" fill="#fb923c"/>
+            <path d="M108 36 L108 68 L108 98" stroke="#292524" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <path d="M108 44 L118 68 L142 54" stroke="#292524" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="136" y="46" width="16" height="10" rx="4" fill="#ea580c"/>
+            <path d="M150 74 A28 28 0 0 0 156 44" stroke="#ea580c" stroke-width="3" fill="none"/>
+            <polygon points="151,46 161,44 156,36" fill="#ea580c"/>
+          </svg>`,
+        plank: `
+          <svg viewBox="0 0 240 120" class="w-full max-w-[260px] h-auto" aria-label="플랭크 및 코어 일러스트">
+            <rect x="20" y="92" width="200" height="6" rx="3" fill="#d6d3d1"/>
+            <circle cx="66" cy="58" r="9" fill="#fb923c"/>
+            <path d="M74 62 L138 66 L194 88" stroke="#292524" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M84 64 L84 88 L68 88" stroke="#292524" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <line x1="72" y1="46" x2="188" y2="46" stroke="#ea580c" stroke-width="2" stroke-dasharray="5 4"/>
+            <text x="120" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#c2410c">일직선 유지</text>
+          </svg>`,
+        rdl: `
+          <svg viewBox="0 0 240 120" class="w-full max-w-[260px] h-auto" aria-label="루마니안 데드리프트 일러스트">
+            <rect x="25" y="100" width="190" height="6" rx="3" fill="#d6d3d1"/>
+            <circle cx="144" cy="36" r="10" fill="#fb923c"/>
+            <path d="M136 44 L96 62 L106 100" stroke="#292524" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M128 48 L128 78" stroke="#ea580c" stroke-width="6" stroke-linecap="round"/>
+            <rect x="118" y="76" width="20" height="10" rx="4" fill="#57534e"/>
+            <path d="M72 62 L92 62" stroke="#ea580c" stroke-width="3" stroke-dasharray="4 3"/>
+          </svg>`,
+        cardio: `
+          <svg viewBox="0 0 240 120" class="w-full max-w-[260px] h-auto" aria-label="유산소 러닝머신 일러스트">
+            <rect x="40" y="88" width="160" height="10" rx="5" fill="#57534e" transform="rotate(-6 120 93)"/>
+            <path d="M168 84 L182 32 L162 32" stroke="#78716c" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="118" cy="28" r="9" fill="#fb923c"/>
+            <path d="M116 37 L108 62 L92 84 M108 62 L128 78 L138 92" stroke="#292524" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M62 42 L78 42 M56 54 L72 54" stroke="#ea580c" stroke-width="3" stroke-linecap="round"/>
+          </svg>`
+      };
+      return svgs[key] || svgs.squat;
+    }
+
+    // =========================================================================
+    // 2. 난이도 설정 (입문자 / 중급자 / 상급자)
+    // =========================================================================
+    const LEVELS = {
+      beginner: {
+        id: 'beginner',
+        label: '입문자',
+        badgePrefix: '입문',
+        setDelta: 0,
+        restDelta: 0,
+        tipTitle: '입문자 코칭 포인트',
+        tipText: '무게 욕심보다는 자세와 호흡에 집중하세요. 마지막 2회가 약간 힘겹지만 자세가 무너지지 않는 무게가 딱 좋아요!'
+      },
+      intermediate: {
+        id: 'intermediate',
+        label: '중급자',
+        badgePrefix: '중급',
+        setDelta: 1,
+        restDelta: 15,
+        tipTitle: '중급자 코칭 포인트',
+        tipText: '기본 세트에서 +1세트를 추가했어요. 지난주보다 1~2회 더 반복하거나 무게를 2.5kg 올려 점진적 과부하를 적용해 보세요.'
+      },
+      advanced: {
+        id: 'advanced',
+        label: '상급자',
+        badgePrefix: '상급',
+        setDelta: 2,
+        restDelta: -10,
+        tipTitle: '상급자 코칭 포인트',
+        tipText: '고볼륨(+2세트) & 짧은 휴식 구성이에요. 마지막 세트는 무게를 낮춰 쉬지 않고 이어가는 드롭세트나 수축 정지(2초)를 추천해요.'
+      }
+    };
+
+    // =========================================================================
+    // 3. 핵심 운동 데이터베이스 (재사용 & 대안 운동 포함)
+    // =========================================================================
+    const EX = {
+      legpress: {
+        id: 'legpress',
+        name: '레그 프레스 머신',
+        muscle: '하체 앞·엉덩이',
+        equipment: '레그 프레스',
+        svg: 'legpress',
+        sets: 3,
+        reps: '12회',
+        restSec: 75,
+        guide: {
+          setup: '등받이에 허리와 엉덩이를 완전히 붙이고, 발은 발판 중앙에 어깨너비로 올려놓습니다.',
+          steps: [
+            '손잡이를 잡고 안전 바를 바깥으로 열어줍니다.',
+            '무릎이 가슴 쪽으로 가까워지도록 천천히 굽혀 내립니다.',
+            '발바닥 전체(특히 뒤꿈치)로 발판을 밀며 올라옵니다. 무릎을 끝까지 쫙 펴지 마세요.'
+          ],
+          breathing: '내려갈 때 마시고, 발판을 밀어낼 때 내쉽니다.',
+          tips: '엉덩이가 등받이에서 뜨면 허리에 부담이 갈 수 있으니 가동범위를 조절하세요.'
+        },
+        alternatives: [
+          {
+            name: '고블릿 스쿼트',
+            equipment: '덤벨 1개',
+            svg: 'squat',
+            tip: '덤벨을 가슴 앞에 안고 엉덩이를 뒤로 빼며 앉았다 일어납니다.',
+            guide: {
+              setup: '발을 어깨너비보다 살짝 넓게 벌리고 덤벨 하나를 가슴 앞에 세로로 듭니다.',
+              steps: ['엉덩이를 뒤로 빼며 천천히 앉았다가 발바닥 힘으로 일어납니다.'],
+              breathing: '내려갈 때 마시고, 올라올 때 내쉽니다.',
+              tips: '무릎이 안쪽으로 모이지 않도록 발끝 방향으로 벌려주세요.'
+            }
+          },
+          {
+            name: '스미스 머신 스쿼트',
+            equipment: '스미스 머신',
+            svg: 'squat',
+            tip: '고정된 바벨을 이용해 안정적으로 하체를 자극할 수 있어요.',
+            guide: {
+              setup: '바를 승모근 위에 올리고 발을 바보다 반 족장 정도 앞으로 둡니다.',
+              steps: ['코어에 힘을 주고 의자에 앉듯 내려갔다가 밀어 올립니다.'],
+              breathing: '내려갈 때 마시고, 올라올 때 내쉽니다.',
+              tips: '발목과 무릎의 정렬을 유지하세요.'
+            }
+          }
+        ]
+      },
+      legext: {
+        id: 'legext',
+        name: '레그 익스텐션',
+        muscle: '앞허벅지 (대퇴사두)',
+        equipment: '레그 익스텐션 머신',
+        svg: 'legpress',
+        sets: 3,
+        reps: '12~15회',
+        restSec: 60,
+        guide: {
+          setup: '등받이를 조절해 무릎 접히는 부분이 의자 끝에 오도록 맞추고, 발목 패드를 정강이 아래에 둡니다.',
+          steps: [
+            '손잡이를 꽉 잡아 엉덩이가 뜨지 않게 고정합니다.',
+            '앞허벅지 힘으로 발목 패드를 위로 들어 올려 1초간 힘을 줍니다.',
+            '버티면서 천천히 내려옵니다.'
+          ],
+          breathing: '다리를 올릴 때 내쉬고, 내릴 때 마십니다.',
+          tips: '반동으로 튕기지 말고 천천히 수축과 이완을 느끼세요.'
+        },
+        alternatives: [
+          {
+            name: '맨몸 런지',
+            equipment: '기구 없음',
+            svg: 'squat',
+            tip: '한 발씩 번갈아 앞으로 내디디며 무릎을 굽힙니다.',
+            guide: {
+              setup: '양발을 골반 너비로 벌리고 허리에 손을 둡니다.',
+              steps: ['한 발을 앞으로 내딛고 양 무릎이 90도가 되게 내려갔다가 돌아옵니다.'],
+              breathing: '내려갈 때 마시고, 올라올 때 내쉽니다.',
+              tips: '상체가 너무 앞으로 숙여지지 않도록 세우세요.'
+            }
+          }
+        ]
+      },
+      legcurl: {
+        id: 'legcurl',
+        name: '레그 컬 (시티드/라잉)',
+        muscle: '뒷허벅지 (햄스트링)',
+        equipment: '레그 컬 머신',
+        svg: 'legpress',
+        sets: 3,
+        reps: '12~15회',
+        restSec: 60,
+        guide: {
+          setup: '무릎이 회전축 옆에 오도록 의자를 조절하고, 패드가 아킬레스건 위에 닿게 세팅합니다.',
+          steps: [
+            '허벅지 패드로 다리를 단단히 고정합니다.',
+            '뒷허벅지 힘으로 패드를 아래(또는 엉덩이 쪽)로 당깁니다.',
+            '천천히 저항을 느끼며 원위치로 돌아갑니다.'
+          ],
+          breathing: '당길 때 내쉬고, 풀어줄 때 마십니다.',
+          tips: '엉덩이가 들리지 않게 복부에 살짝 힘을 주세요.'
+        },
+        alternatives: [
+          {
+            name: '글루트 브릿지',
+            equipment: '매트',
+            svg: 'plank',
+            tip: '등을 대고 누워 엉덩이를 천장으로 들어 올려 뒷허벅지와 엉덩이를 자극합니다.',
+            guide: {
+              setup: '매트에 누워 무릎을 세우고 발은 골반 너비로 둡니다.',
+              steps: ['뒤꿈치로 바닥을 밀며 엉덩이를 올렸다가 천천히 내립니다.'],
+              breathing: '올릴 때 내쉬고, 내릴 때 마십니다.',
+              tips: '허리가 꺾이지 않게 엉덩이를 조여주세요.'
+            }
+          }
+        ]
+      },
+      rdl: {
+        id: 'rdl',
+        name: '덤벨 루마니안 데드리프트',
+        muscle: '엉덩이·뒷허벅지·허리',
+        equipment: '덤벨 2개',
+        svg: 'rdl',
+        sets: 3,
+        reps: '10~12회',
+        restSec: 75,
+        guide: {
+          setup: '발을 골반 너비로 벌리고 서서 덤벨을 허벅지 앞에 가볍게 듭니다.',
+          steps: [
+            '허리를 곧게 편 채 엉덩이를 뒤로 쭉 빼면서 덤벨을 정강이 중간까지 내립니다.',
+            '뒷허벅지가 팽팽히 늘어나면 엉덩이 힘으로 밀며 올라옵니다.'
+          ],
+          breathing: '내려갈 때 마시고, 올라올 때 내쉽니다.',
+          tips: '등이 둥글게 말리지 않도록 가슴을 펴고 덤벨을 몸에 가깝게 유지하세요.'
+        },
+        alternatives: [
+          {
+            name: '케이블 풀 스루',
+            equipment: '케이블 로프',
+            svg: 'row',
+            tip: '케이블을 다리 사이로 잡고 엉덩이 힌지 동작을 연습하기 좋아요.',
+            guide: {
+              setup: '가장 아래에 로프를 달고 기구를 등지고 섭니다.',
+              steps: ['엉덩이를 뒤로 빼며 상체를 숙였다가 골반을 앞으로 밀며 일어납니다.'],
+              breathing: '숙일 때 마시고, 일어날 때 내쉽니다.',
+              tips: '팔로 당기지 말고 엉덩이 힘으로 일어나세요.'
+            }
+          }
+        ]
+      },
+      chestpress: {
+        id: 'chestpress',
+        name: '체스트 프레스 머신',
+        muscle: '가슴 전체·삼두',
+        equipment: '체스트 프레스',
+        svg: 'chestpress',
+        sets: 3,
+        reps: '10~12회',
+        restSec: 75,
+        guide: {
+          setup: '손잡이가 가슴 중앙(명치 위) 높이에 오도록 의자를 조절합니다.',
+          steps: [
+            '날개뼈를 살짝 모으고 가슴을 펴 등받이에 붙입니다.',
+            '가슴 근육으로 손잡이를 앞으로 밀어냅니다.',
+            '가슴이 늘어나는 느낌으로 천천히 돌아옵니다.'
+          ],
+          breathing: '밀 때 내쉬고, 돌아올 때 마십니다.',
+          tips: '어깨가 위로 으쓱 올라가지 않게 아래로 내려 고정하세요.'
+        },
+        alternatives: [
+          {
+            name: '덤벨 체스트 프레스',
+            equipment: '평벤치 + 덤벨 2개',
+            svg: 'chestpress',
+            tip: '벤치에 누워 덤벨을 가슴 양옆에서 위로 밀어 올립니다.',
+            guide: {
+              setup: '벤치에 누워 허리에 손바닥 하나 들어갈 정도의 자연스러운 아치를 만듭니다.',
+              steps: ['가슴 힘으로 덤벨을 모아 올렸다가 천천히 내립니다.'],
+              breathing: '올릴 때 내쉬고, 내릴 때 마십니다.',
+              tips: '덤벨이 서로 쾅 부딪히지 않도록 살짝 간격을 두세요.'
+            }
+          },
+          {
+            name: '인클라인 푸시업',
+            equipment: '벤치',
+            svg: 'plank',
+            tip: '벤치에 손을 짚고 하면 초보자도 정확한 가슴 자세를 잡기 쉬워요.',
+            guide: {
+              setup: '벤치에 어깨너비보다 살짝 넓게 손을 짚고 몸을 일직선으로 둡니다.',
+              steps: ['가슴이 벤치에 닿기 직전까지 내려갔다가 밀어 올립니다.'],
+              breathing: '올라올 때 내쉬고, 내려갈 때 마십니다.',
+              tips: '엉덩이가 뒤로 빠지지 않도록 복부에 힘을 주세요.'
+            }
+          }
+        ]
+      },
+      pecdeck: {
+        id: 'pecdeck',
+        name: '펙 덱 플라이 (버터플라이)',
+        muscle: '안쪽 가슴',
+        equipment: '펙 덱 머신',
+        svg: 'chestpress',
+        sets: 3,
+        reps: '12~15회',
+        restSec: 60,
+        guide: {
+          setup: '손잡이가 가슴 높이 정도에 오게 의자를 맞추고 등을 단단히 붙입니다.',
+          steps: [
+            '팔꿈치를 살짝 굽힌 상태를 고정합니다.',
+            '양팔을 크게 원을 그리듯 가슴 앞으로 모아 1초간 힘을 줍니다.',
+            '가슴이 열리는 느낌으로 천천히 벌립니다.'
+          ],
+          breathing: '모을 때 내쉬고, 벌릴 때 마십니다.',
+          tips: '팔을 너무 뒤로 젖히면 어깨 앞쪽에 무리가 가니 주의하세요.'
+        },
+        alternatives: [
+          {
+            name: '덤벨 플라이',
+            equipment: '평벤치 + 덤벨',
+            svg: 'chestpress',
+            tip: '벤치에 누워 팔꿈치를 살짝 굽힌 채 덤벨을 좌우로 벌렸다 모읍니다.',
+            guide: {
+              setup: '가벼운 덤벨을 들고 벤치에 눕습니다.',
+              steps: ['나무를 껴안는 느낌으로 팔을 벌렸다가 가슴 위로 모읍니다.'],
+              breathing: '모을 때 내쉬고, 벌릴 때 마십니다.',
+              tips: '무거운 무게보다 가슴 스트레칭에 집중하세요.'
+            }
+          }
+        ]
+      },
+      latpull: {
+        id: 'latpull',
+        name: '랫 풀다운',
+        muscle: '등 넓이 (광배근)',
+        equipment: '랫 풀다운 머신',
+        svg: 'latpull',
+        sets: 3,
+        reps: '10~12회',
+        restSec: 75,
+        guide: {
+          setup: '무릎 패드를 허벅지에 딱 맞게 고정하고, 바를 어깨너비보다 1.5배 넓게 잡습니다.',
+          steps: [
+            '가슴을 천장 쪽으로 살짝 열고 상체를 아주 약간 뒤로 기울입니다.',
+            '팔꿈치를 옆구리 아래로 찍어 내린다는 느낌으로 바를 쇄골 앞까지 당깁니다.',
+            '등이 늘어나는 걸 느끼며 천천히 올려줍니다.'
+          ],
+          breathing: '당길 때 내쉬고, 올릴 때 마십니다.',
+          tips: '손목이 꺾이지 않게 바를 가볍게 걸듯이 잡으면 등 자극이 잘 와요.'
+        },
+        alternatives: [
+          {
+            name: '어시스트 풀업',
+            equipment: '어시스트 풀업 머신',
+            svg: 'latpull',
+            tip: '무게 보조를 받아 턱걸이 동작으로 등을 탄탄하게 키울 수 있어요.',
+            guide: {
+              setup: '자신의 체중보다 조금 가볍거나 비슷한 보조 무게를 설정하고 무릎을 올립니다.',
+              steps: ['가슴을 바 쪽으로 끌어올렸다가 천천히 내려옵니다.'],
+              breathing: '올라갈 때 내쉬고, 내려갈 때 마십니다.',
+              tips: '반동 없이 팔꿈치를 아래로 당기는 데 집중하세요.'
+            }
+          }
+        ]
+      },
+      cablerow: {
+        id: 'cablerow',
+        name: '시티드 케이블 로우',
+        muscle: '등 두께 (중부 등)',
+        equipment: '케이블 로우 머신',
+        svg: 'row',
+        sets: 3,
+        reps: '12회',
+        restSec: 75,
+        guide: {
+          setup: '발판에 발을 올리고 무릎을 살짝 굽힌 채 허리를 곧게 세웁니다.',
+          steps: [
+            '어깨를 내리고 가슴을 편 상태에서 손잡이를 배꼽 쪽으로 당깁니다.',
+            '등 가운데 날개뼈를 조인다는 느낌으로 1초 멈춘 뒤 천천히 뻗습니다.'
+          ],
+          breathing: '당길 때 내쉬고, 뻗을 때 마십니다.',
+          tips: '상체를 앞뒤로 크게 흔들며 반동을 쓰지 마세요.'
+        },
+        alternatives: [
+          {
+            name: '원암 덤벨 로우',
+            equipment: '벤치 + 덤벨 1개',
+            svg: 'row',
+            tip: '한 손씩 벤치를 짚고 진행해 좌우 등 균형을 맞추기 좋아요.',
+            guide: {
+              setup: '한쪽 손과 무릎을 벤치에 올리고 허리를 평평하게 둡니다.',
+              steps: ['반대쪽 손의 덤벨을 골반 옆쪽으로 당겨 올립니다.'],
+              breathing: '당길 때 내쉬고, 내릴 때 마십니다.',
+              tips: '팔꿈치가 몸통 가까이 스치듯 올라오게 하세요.'
+            }
+          }
+        ]
+      },
+      shoulder: {
+        id: 'shoulder',
+        name: '숄더 프레스 머신',
+        muscle: '어깨 전체',
+        equipment: '숄더 프레스',
+        svg: 'shoulder',
+        sets: 3,
+        reps: '10~12회',
+        restSec: 60,
+        guide: {
+          setup: '손잡이가 귀~어깨 높이에 오도록 의자를 조절하고 등을 등받이에 붙입니다.',
+          steps: [
+            '손목이 꺾이지 않게 손잡이를 잡고 머리 위로 수직으로 밀어 올립니다.',
+            '팔꿈치를 다 펴기 직전까지 밀었다가 천천히 귀 높이까지 내립니다.'
+          ],
+          breathing: '밀 때 내쉬고, 내릴 때 마십니다.',
+          tips: '허리가 등받이에서 너무 뜨지 않게 복부에 힘을 주세요.'
+        },
+        alternatives: [
+          {
+            name: '덤벨 숄더 프레스',
+            equipment: '등받이 벤치 + 덤벨',
+            svg: 'shoulder',
+            tip: '머신과 비슷한 궤적으로 어깨를 입체적으로 키울 수 있어요.',
+            guide: {
+              setup: '벤치에 앉아 덤벨을 귀 옆에 듭니다.',
+              steps: ['수직으로 밀어 올렸다가 천천히 귀 높이까지 내립니다.'],
+              breathing: '올릴 때 내쉬고, 내릴 때 마십니다.',
+              tips: '팔꿈치가 너무 뒤로 빠지지 않게 살짝 앞쪽에 두세요.'
+            }
+          }
+        ]
+      },
+      lateral: {
+        id: 'lateral',
+        name: '덤벨 래터럴 레이즈',
+        muscle: '측면 어깨',
+        equipment: '가벼운 덤벨 2개',
+        svg: 'shoulder',
+        sets: 3,
+        reps: '15회',
+        restSec: 45,
+        guide: {
+          setup: '가벼운 덤벨(1~4kg)을 들고 서서 팔꿈치를 살짝 굽힙니다.',
+          steps: [
+            '승모근에 힘이 들어가지 않게 어깨를 내린 상태에서 옆으로 팔을 들어 올립니다.',
+            '어깨 높이까지 올라가면 0.5초 멈췄다가 천천히 내립니다.'
+          ],
+          breathing: '올릴 때 내쉬고, 내릴 때 마십니다.',
+          tips: '무거운 무게보다 멀리 던지듯 올리는 느낌이 중요해요.'
+        },
+        alternatives: [
+          {
+            name: '케이블 래터럴 레이즈',
+            equipment: '케이블 머신',
+            svg: 'row',
+            tip: '일정한 장력이 유지되어 측면 어깨 자극이 더욱 뚜렷합니다.',
+            guide: {
+              setup: '가장 낮은 위치의 케이블 손잡이를 반대쪽 손으로 잡습니다.',
+              steps: ['옆으로 팔을 천천히 들어 어깨 높이까지 올립니다.'],
+              breathing: '올릴 때 내쉬고, 내릴 때 마십니다.',
+              tips: '몸을 너무 기울이지 않도록 코어를 고정하세요.'
+            }
+          }
+        ]
+      },
+      curl: {
+        id: 'curl',
+        name: '덤벨 바이셉스 컬',
+        muscle: '앞팔 (이두근)',
+        equipment: '덤벨 2개',
+        svg: 'curl',
+        sets: 3,
+        reps: '12회',
+        restSec: 45,
+        guide: {
+          setup: '덤벨을 들고 서서 팔꿈치를 옆구리에 가볍게 고정합니다.',
+          steps: [
+            '팔꿈치가 흔들리지 않게 유지하며 앞팔 힘으로 덤벨을 어깨 쪽으로 올립니다.',
+            '천천히 저항을 느끼며 내립니다.'
+          ],
+          breathing: '올릴 때 내쉬고, 내릴 때 마십니다.',
+          tips: '허리 반동을 쓰지 않도록 복부에 힘을 주세요.'
+        },
+        alternatives: [
+          {
+            name: '케이블 바이셉스 컬',
+            equipment: '케이블 일자바',
+            svg: 'curl',
+            tip: '내릴 때도 장력이 풀리지 않아 팔 운동에 효과적이에요.',
+            guide: {
+              setup: '케이블 가장 아래에 일자바를 달고 어깨너비로 잡습니다.',
+              steps: ['팔꿈치를 고정하고 가슴 쪽으로 당겼다가 천천히 내립니다.'],
+              breathing: '당길 때 내쉬고, 내릴 때 마십니다.',
+              tips: '손목이 뒤로 꺾이지 않도록 곧게 유지하세요.'
+            }
+          }
+        ]
+      },
+      plank: {
+        id: 'plank',
+        name: '플랭크',
+        muscle: '코어 전체',
+        equipment: '매트',
+        svg: 'plank',
+        sets: 3,
+        reps: '40~60초',
+        restSec: 45,
+        guide: {
+          setup: '매트에 팔꿈치를 어깨 바로 아래에 두고 엎드립니다.',
+          steps: [
+            '머리부터 발뒤꿈치까지 일직선이 되도록 몸을 띄웁니다.',
+            '배꼽을 등 쪽으로 당긴다는 느낌으로 복부와 엉덩이에 힘을 줍니다.'
+          ],
+          breathing: '숨을 참지 말고 얕고 규칙적으로 계속 쉽니다.',
+          tips: '허리가 아래로 처지면 즉시 멈추고 자세를 다시 잡으세요.'
+        },
+        alternatives: [
+          {
+            name: '데드 버그',
+            equipment: '매트',
+            svg: 'plank',
+            tip: '허리에 부담을 줄이면서 속근육(코어)을 탄탄하게 키워요.',
+            guide: {
+              setup: '등을 대고 누워 팔과 무릎을 90도로 들어 올립니다.',
+              steps: ['오른팔과 왼다리를 바닥 가까이 뻗었다가 돌아옵니다. 반대쪽도 반복합니다.'],
+              breathing: '팔다리를 뻗을 때 내쉬고, 돌아올 때 마십니다.',
+              tips: '허리가 바닥에서 뜨지 않게 꼭 눌러주세요.'
+            }
+          }
+        ]
+      },
+      crunch: {
+        id: 'crunch',
+        name: '크런치 (복근)',
+        muscle: '상복부',
+        equipment: '매트',
+        svg: 'plank',
+        sets: 3,
+        reps: '15회',
+        restSec: 45,
+        guide: {
+          setup: '매트에 누워 무릎을 세우고 손은 가슴 위 또는 귀 옆에 가볍게 둡니다.',
+          steps: [
+            '목이 아니라 명치를 배꼽 쪽으로 접는다는 느낌으로 날개뼈만 살짝 떼어줍니다.',
+            '1초 멈췄다가 천천히 내려옵니다.'
+          ],
+          breathing: '올라올 때 후~ 내쉬고, 내려갈 때 마십니다.',
+          tips: '손으로 목을 강하게 당기지 마세요.'
+        },
+        alternatives: [
+          {
+            name: '레그 레이즈',
+            equipment: '매트',
+            svg: 'plank',
+            tip: '아랫배(하복부) 자극에 아주 좋은 매트 운동이에요.',
+            guide: {
+              setup: '매트에 누워 양손을 엉덩이 옆(또는 살짝 아래)에 둡니다.',
+              steps: ['다리를 천천히 들었다가 허리가 뜨기 직전까지 내립니다.'],
+              breathing: '다리를 올릴 때 내쉬고, 내릴 때 마십니다.',
+              tips: '허리가 아프면 무릎을 살짝 굽혀서 진행하세요.'
+            }
+          }
+        ]
+      },
+      treadmill: {
+        id: 'treadmill',
+        name: '인클라인 걷기',
+        muscle: '유산소 · 하체 탄력',
+        equipment: '러닝머신',
+        svg: 'cardio',
+        sets: 1,
+        reps: '20~30분',
+        restSec: 30,
+        guide: {
+          setup: '경사도(Incline) 6~10%, 속도 4.0~5.0km/h 정도로 가볍게 설정합니다.',
+          steps: [
+            '손잡이를 잡지 않고 팔을 자연스럽게 흔들며 걷습니다.',
+            '숨이 약간 차지만 짧은 대화는 가능한 페이스를 유지하세요.'
+          ],
+          breathing: '자연스럽고 깊게 코와 입으로 호흡합니다.',
+          tips: '손잡이에 매달리면 효과가 떨어지니 속도나 경사를 낮춰 걸으세요.'
+        },
+        alternatives: [
+          {
+            name: '천국의 계단 (스텝밀)',
+            equipment: '스텝밀 머신',
+            svg: 'cardio',
+            tip: '짧은 시간에 칼로리 소모와 힙업 효과가 아주 뛰어납니다.',
+            guide: {
+              setup: '레벨 3~5 정도로 천천히 시작하세요.',
+              steps: ['발바닥 전체로 계단을 밟으며 상체를 살짝 숙여 올라갑니다.'],
+              breathing: '규칙적으로 호흡을 유지합니다.',
+              tips: '10~15분만 타도 충분한 유산소 효과가 있어요.'
+            }
+          }
+        ]
+      }
+    };
+
+    // 헬퍼: 운동 객체를 복사하면서 id/속성을 덮어쓰기
+    function cloneEx(base, overrides = {}) {
+      return {
+        ...base,
+        ...overrides,
+        guide: { ...base.guide, ...(overrides.guide || {}) },
+        alternatives: base.alternatives ? base.alternatives.map(a => ({ ...a })) : []
+      };
+    }
+
+    // =========================================================================
+    // 4. 루틴 프로그램 목록 (6가지 상황별 모드)
+    // =========================================================================
+    const PROGRAMS = {
+      beginner5: {
+        id: 'beginner5',
+        label: '입문 5일',
+        badge: '주 5회 분할',
+        routines: [
+          {
+            id: 'b5_d1', tab: 'Day 1', shortTitle: '하체·코어',
+            title: '하체 기초 & 코어',
+            desc: '가장 큰 근육인 하체 머신부터 익히고 코어로 안정감을 잡는 날이에요.',
+            exercises: [
+              cloneEx(EX.legpress, { id: 'b5_1_lp' }),
+              cloneEx(EX.legext, { id: 'b5_1_le' }),
+              cloneEx(EX.legcurl, { id: 'b5_1_lc' }),
+              cloneEx(EX.plank, { id: 'b5_1_pl' })
+            ]
+          },
+          {
+            id: 'b5_d2', tab: 'Day 2', shortTitle: '가슴·팔',
+            title: '가슴 & 상체 밀기',
+            desc: '머신 위주로 안전하게 가슴 자극을 익히고 가볍게 팔을 마무리해요.',
+            exercises: [
+              cloneEx(EX.chestpress, { id: 'b5_2_cp' }),
+              cloneEx(EX.pecdeck, { id: 'b5_2_pd' }),
+              cloneEx(EX.shoulder, { id: 'b5_2_sh' }),
+              cloneEx(EX.crunch, { id: 'b5_2_cr' })
+            ]
+          },
+          {
+            id: 'b5_d3', tab: 'Day 3', shortTitle: '등·이두',
+            title: '등 & 상체 당기기',
+            desc: '등의 넓이와 두께를 채우고 자세를 곧게 펴는 날이에요.',
+            exercises: [
+              cloneEx(EX.latpull, { id: 'b5_3_lp' }),
+              cloneEx(EX.cablerow, { id: 'b5_3_cr' }),
+              cloneEx(EX.curl, { id: 'b5_3_cu' }),
+              cloneEx(EX.plank, { id: 'b5_3_pl' })
+            ]
+          },
+          {
+            id: 'b5_d4', tab: 'Day 4', shortTitle: '어깨·코어',
+            title: '어깨 라인 & 복근',
+            desc: '어깨를 동그랗게 다듬고 복근에 탄력을 더해줍니다.',
+            exercises: [
+              cloneEx(EX.shoulder, { id: 'b5_4_sh' }),
+              cloneEx(EX.lateral, { id: 'b5_4_la' }),
+              cloneEx(EX.crunch, { id: 'b5_4_cr' }),
+              cloneEx(EX.treadmill, { id: 'b5_4_tm', reps: '15~20분' })
+            ]
+          },
+          {
+            id: 'b5_d5', tab: 'Day 5', shortTitle: '전신·유산소',
+            title: '전신 순환 & 유산소',
+            desc: '한 주 동안 쓴 근육을 가볍게 깨우고 유산소로 상쾌하게 마무리해요.',
+            exercises: [
+              cloneEx(EX.rdl, { id: 'b5_5_rdl' }),
+              cloneEx(EX.chestpress, { id: 'b5_5_cp' }),
+              cloneEx(EX.latpull, { id: 'b5_5_lp' }),
+              cloneEx(EX.treadmill, { id: 'b5_5_tm', reps: '25~30분' })
+            ]
+          }
+        ]
+      },
+
+      fullbody3: {
+        id: 'fullbody3',
+        label: '주 3회 전신',
+        badge: '주 3회 (월/수/금)',
+        routines: [
+          {
+            id: 'fb_d1', tab: 'Day 1', shortTitle: '전신 A',
+            title: '전신 기초 A (하체·가슴·등)',
+            desc: '일주일에 3번만 와도 전신을 골고루 자극하는 가장 효율적인 루틴이에요.',
+            exercises: [
+              cloneEx(EX.legpress, { id: 'fb1_lp' }),
+              cloneEx(EX.chestpress, { id: 'fb1_cp' }),
+              cloneEx(EX.latpull, { id: 'fb1_lat' }),
+              cloneEx(EX.plank, { id: 'fb1_pl' })
+            ]
+          },
+          {
+            id: 'fb_d2', tab: 'Day 2', shortTitle: '전신 B',
+            title: '전신 기초 B (뒷허벅지·어깨·등)',
+            desc: 'A와 다른 각도로 근육을 자극해 균형 잡힌 몸을 만드는 날이에요.',
+            exercises: [
+              cloneEx(EX.legcurl, { id: 'fb2_lc' }),
+              cloneEx(EX.shoulder, { id: 'fb2_sh' }),
+              cloneEx(EX.cablerow, { id: 'fb2_cr' }),
+              cloneEx(EX.crunch, { id: 'fb2_cu' })
+            ]
+          },
+          {
+            id: 'fb_d3', tab: 'Day 3', shortTitle: '전신 C',
+            title: '전신 기초 C (엉덩이·팔·유산소)',
+            desc: '뒷라인과 팔을 가볍게 채우고 유산소로 기분 좋게 끝내는 날이에요.',
+            exercises: [
+              cloneEx(EX.rdl, { id: 'fb3_rdl' }),
+              cloneEx(EX.pecdeck, { id: 'fb3_pd' }),
+              cloneEx(EX.curl, { id: 'fb3_cu' }),
+              cloneEx(EX.treadmill, { id: 'fb3_tm' })
+            ]
+          }
+        ]
+      },
+
+      split2: {
+        id: 'split2',
+        label: '2분할',
+        badge: '상체 / 하체 (주 4회 추천)',
+        routines: [
+          {
+            id: 's2_d1', tab: 'Day 1', shortTitle: '상체 A',
+            title: '상체 A (가슴·등·어깨)',
+            desc: '밀기와 당기기를 균형 있게 묶어 상체 전체 볼륨을 키우는 날이에요.',
+            exercises: [
+              cloneEx(EX.chestpress, { id: 's2_1_cp' }),
+              cloneEx(EX.latpull, { id: 's2_1_lat' }),
+              cloneEx(EX.shoulder, { id: 's2_1_sh' }),
+              cloneEx(EX.cablerow, { id: 's2_1_cr' }),
+              cloneEx(EX.curl, { id: 's2_1_cu' })
+            ]
+          },
+          {
+            id: 's2_d2', tab: 'Day 2', shortTitle: '하체 A',
+            title: '하체 A (앞허벅지·엉덩이·코어)',
+            desc: '레그 프레스 중심으로 하체 근력과 탄력을 끌어올리는 날이에요.',
+            exercises: [
+              cloneEx(EX.legpress, { id: 's2_2_lp' }),
+              cloneEx(EX.rdl, { id: 's2_2_rdl' }),
+              cloneEx(EX.legext, { id: 's2_2_le' }),
+              cloneEx(EX.plank, { id: 's2_2_pl' })
+            ]
+          },
+          {
+            id: 's2_d3', tab: 'Day 3', shortTitle: '상체 B',
+            title: '상체 B (등 두께·가슴 라인·어깨)',
+            desc: 'A와 다른 각도의 운동으로 상체 디테일을 채우는 날이에요.',
+            exercises: [
+              cloneEx(EX.cablerow, { id: 's2_3_cr' }),
+              cloneEx(EX.pecdeck, { id: 's2_3_pd' }),
+              cloneEx(EX.latpull, { id: 's2_3_lat' }),
+              cloneEx(EX.lateral, { id: 's2_3_la' }),
+              cloneEx(EX.crunch, { id: 's2_3_cu' })
+            ]
+          },
+          {
+            id: 's2_d4', tab: 'Day 4', shortTitle: '하체 B',
+            title: '하체 B (뒷허벅지·힙·유산소)',
+            desc: '후면 사슬을 집중 자극하고 인클라인 걷기로 마무리해요.',
+            exercises: [
+              cloneEx(EX.rdl, { id: 's2_4_rdl' }),
+              cloneEx(EX.legcurl, { id: 's2_4_lc' }),
+              cloneEx(EX.legpress, { id: 's2_4_lp' }),
+              cloneEx(EX.treadmill, { id: 's2_4_tm', reps: '20분' })
+            ]
+          }
+        ]
+      },
+
+      lowerFocus: {
+        id: 'lowerFocus',
+        label: '하체 집중',
+        badge: '하체·힙 강화 (주 3회)',
+        routines: [
+          {
+            id: 'lf_d1', tab: 'Day 1', shortTitle: '하체 전면',
+            title: '앞허벅지 & 코어 집중',
+            desc: '탄탄한 허벅지 앞면과 기초 체력을 키우는 집중 루틴이에요.',
+            exercises: [
+              cloneEx(EX.legpress, { id: 'lf1_lp' }),
+              cloneEx(EX.legext, { id: 'lf1_le' }),
+              cloneEx(EX.plank, { id: 'lf1_pl' }),
+              cloneEx(EX.treadmill, { id: 'lf1_tm', reps: '15~20분' })
+            ]
+          },
+          {
+            id: 'lf_d2', tab: 'Day 2', shortTitle: '힙·뒷허벅지',
+            title: '엉덩이 & 뒷허벅지 집중',
+            desc: '힙업과 매끈한 뒷라인을 만들기 위한 후면 집중 날이에요.',
+            exercises: [
+              cloneEx(EX.rdl, { id: 'lf2_rdl' }),
+              cloneEx(EX.legcurl, { id: 'lf2_lc' }),
+              cloneEx(EX.crunch, { id: 'lf2_cr' }),
+              cloneEx(EX.treadmill, { id: 'lf2_tm', reps: '20분' })
+            ]
+          },
+          {
+            id: 'lf_d3', tab: 'Day 3', shortTitle: '하체 전체',
+            title: '하체 전체 볼륨 & 상체 밸런스',
+            desc: '하체 전체를 고루 쓰면서 상체 자세 유지 힘도 함께 챙겨요.',
+            exercises: [
+              cloneEx(EX.legpress, { id: 'lf3_lp' }),
+              cloneEx(EX.legcurl, { id: 'lf3_lc' }),
+              cloneEx(EX.latpull, { id: 'lf3_lat' }),
+              cloneEx(EX.plank, { id: 'lf3_pl' })
+            ]
+          }
+        ]
+      },
+
+      diet: {
+        id: 'diet',
+        label: '다이어트·체력',
+        badge: '근력 + 유산소 UP',
+        routines: [
+          {
+            id: 'dt_d1', tab: 'Day 1', shortTitle: '하체+유산소',
+            title: '하체 연소 & 인클라인 걷기',
+            desc: '칼로리 소모가 가장 큰 하체 운동 후 경사 걷기로 지방을 태워요.',
+            exercises: [
+              cloneEx(EX.legpress, { id: 'dt1_lp', restSec: 60 }),
+              cloneEx(EX.legext, { id: 'dt1_le', restSec: 45 }),
+              cloneEx(EX.plank, { id: 'dt1_pl', restSec: 30 }),
+              cloneEx(EX.treadmill, { id: 'dt1_tm', reps: '30~35분' })
+            ]
+          },
+          {
+            id: 'dt_d2', tab: 'Day 2', shortTitle: '상체+유산소',
+            title: '상체 탄력 & 인터벌 걷기',
+            desc: '휴식 시간을 짧게 가져가며 심박수를 높여 운동 효과를 올려요.',
+            exercises: [
+              cloneEx(EX.chestpress, { id: 'dt2_cp', restSec: 60 }),
+              cloneEx(EX.latpull, { id: 'dt2_lat', restSec: 60 }),
+              cloneEx(EX.lateral, { id: 'dt2_la', restSec: 45 }),
+              cloneEx(EX.treadmill, { id: 'dt2_tm', reps: '25~30분' })
+            ]
+          },
+          {
+            id: 'dt_d3', tab: 'Day 3', shortTitle: '전신 순환',
+            title: '전신 서킷 & 코어 마무리',
+            desc: '전신 근육을 골고루 쓰며 체력과 지구력을 빠르게 길러요.',
+            exercises: [
+              cloneEx(EX.rdl, { id: 'dt3_rdl', restSec: 60 }),
+              cloneEx(EX.cablerow, { id: 'dt3_cr', restSec: 60 }),
+              cloneEx(EX.crunch, { id: 'dt3_cu', restSec: 30 }),
+              cloneEx(EX.plank, { id: 'dt3_pl', restSec: 30 })
+            ]
+          }
+        ]
+      },
+
+      busy: {
+        id: 'busy',
+        label: '기구 없음/혼잡',
+        badge: '덤벨 · 맨몸 위주',
+        routines: [
+          {
+            id: 'bs_d1', tab: 'Day 1', shortTitle: '하체·코어',
+            title: '맨몸·덤벨 하체 & 코어',
+            desc: '헬스장에 사람이 꽉 찼거나 집에서 운동할 때 매트와 덤벨만으로 끝내는 날이에요.',
+            exercises: [
+              cloneEx(EX.rdl, { id: 'bs1_rdl' }),
+              cloneEx(EX.legpress, {
+                id: 'bs1_sq',
+                name: '고블릿 스쿼트',
+                muscle: '하체 전체 (허벅지·엉덩이)',
+                equipment: '덤벨 1개 (또는 맨몸)',
+                svg: 'squat',
+                guide: {
+                  setup: '발을 어깨너비보다 살짝 넓게 벌리고 덤벨 하나를 가슴 앞에 세로로 듭니다.',
+                  steps: ['엉덩이를 뒤로 빼며 천천히 앉았다가 발바닥 힘으로 일어납니다.'],
+                  breathing: '내려갈 때 마시고, 올라올 때 내쉽니다.',
+                  tips: '무릎이 안쪽으로 모이지 않도록 발끝 방향으로 벌려주세요.'
+                }
+              }),
+              cloneEx(EX.plank, { id: 'bs1_pl' })
+            ]
+          },
+          {
+            id: 'bs_d2', tab: 'Day 2', shortTitle: '상체·팔',
+            title: '맨몸·덤벨 상체 집중',
+            desc: '머신 대기 없이 덤벨 구역이나 매트에서 깔끔하게 상체를 채우는 루틴이에요.',
+            exercises: [
+              cloneEx(EX.lateral, { id: 'bs2_la' }),
+              cloneEx(EX.curl, { id: 'bs2_cu' }),
+              cloneEx(EX.crunch, { id: 'bs2_cr' }),
+              cloneEx(EX.plank, { id: 'bs2_pl' })
+            ]
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 5. 앱 상태 & 저장소 관리
+    // =========================================================================
+    let currentLevelId = 'beginner';
+    let currentProgramId = 'beginner5';
+    let currentDayId = PROGRAMS.beginner5.routines[0].id;
+    let completedSets = {};
+    let swappedExercises = {};
+    let timerSeconds = 60;
+    let timerRunning = false;
+    let timerInterval = null;
+    let audioCtx = null;
+
+    function getActiveRoutines() {
+      return (PROGRAMS[currentProgramId] || PROGRAMS.beginner5).routines;
+    }
+
+    function getEffectiveSets(baseSets) {
+      if (baseSets <= 1) return 1; // 유산소 등은 1세트 고정
+      const delta = (LEVELS[currentLevelId] || LEVELS.beginner).setDelta;
+      return Math.max(2, baseSets + delta);
+    }
+
+    function getEffectiveRest(baseRest) {
+      const delta = (LEVELS[currentLevelId] || LEVELS.beginner).restDelta;
+      return Math.max(20, baseRest + delta);
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('gym_guide_state_v2');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.currentLevelId && LEVELS[parsed.currentLevelId]) {
+            currentLevelId = parsed.currentLevelId;
+          }
+          if (parsed.currentProgramId && PROGRAMS[parsed.currentProgramId]) {
+            currentProgramId = parsed.currentProgramId;
+          }
+          const routines = getActiveRoutines();
+          currentDayId = routines.some(r => r.id === parsed.currentDayId) ? parsed.currentDayId : routines[0].id;
+          completedSets = parsed.completedSets || {};
+          swappedExercises = parsed.swappedExercises || {};
+        }
+      } catch (e) {
+        console.error('상태 불러오기 실패:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('gym_guide_state_v2', JSON.stringify({
+          currentLevelId,
+          currentProgramId,
+          currentDayId,
+          completedSets,
+          swappedExercises
+        }));
+      } catch (e) {
+        console.error('상태 저장 실패:', e);
+      }
+    }
+
+    // =========================================================================
+    // 6. UI 렌더링 함수
+    // =========================================================================
+    function renderLevelSelector() {
+      const container = document.getElementById('levelSelector');
+      if (!container) return;
+      container.innerHTML = Object.values(LEVELS).map(lv => {
+        const active = lv.id === currentLevelId;
+        return `
+          <button
+            onclick="selectLevel('${lv.id}')"
+            class="py-1.5 rounded-xl text-xs font-extrabold transition active:scale-95 ${
+              active
+                ? 'bg-white text-orange-700 shadow-sm'
+                : 'text-stone-600 hover:text-stone-900'
+            }"
+          >
+            ${lv.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderProgramSelector() {
+      const container = document.getElementById('programSelector');
+      container.innerHTML = Object.values(PROGRAMS).map(prog => {
+        const active = prog.id === currentProgramId;
+        return `
+          <button
+            onclick="selectProgram('${prog.id}')"
+            class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition active:scale-95 border ${
+              active
+                ? 'bg-stone-800 text-amber-50 border-stone-800 shadow-sm'
+                : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-100'
+            }"
+          >
+            ${prog.label}
+          </button>
+        `;
+      }).join('');
+
+      const activeProg = PROGRAMS[currentProgramId] || PROGRAMS.beginner5;
+      const activeLevel = LEVELS[currentLevelId] || LEVELS.beginner;
+      document.getElementById('programBadge').innerHTML = `
+        <span class="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse"></span>
+        ${activeLevel.label} · ${activeProg.badge}
+      `;
+    }
+
+    function renderTabs() {
+      const container = document.getElementById('dayTabs');
+      const routines = getActiveRoutines();
+      container.innerHTML = routines.map(day => {
+        const active = day.id === currentDayId;
+        return `
+          <button
+            onclick="selectDay('${day.id}')"
+            class="shrink-0 px-3.5 py-2 rounded-xl text-left transition active:scale-95 border ${
+              active
+                ? 'bg-orange-500 text-white border-orange-400 shadow-md shadow-orange-500/20'
+                : 'bg-white text-stone-600 border-stone-200 hover:bg-orange-50'
+            }"
+          >
+            <div class="text-[10px] font-bold uppercase tracking-wider ${active ? 'text-orange-100' : 'text-stone-400'}">${day.tab}</div>
+            <div class="text-xs font-extrabold whitespace-nowrap">${day.shortTitle}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderApp() {
+      renderLevelSelector();
+      renderProgramSelector();
+      renderTabs();
+
+      const routines = getActiveRoutines();
+      const day = routines.find(r => r.id === currentDayId) || routines[0];
+      const level = LEVELS[currentLevelId] || LEVELS.beginner;
+
+      // 전체 세트 진행률 계산
+      let totalSets = 0;
+      let doneSets = 0;
+      day.exercises.forEach(ex => {
+        const effSets = getEffectiveSets(ex.sets);
+        totalSets += effSets;
+        for (let i = 0; i < effSets; i++) {
+          if (completedSets[`${ex.id}_${i}`]) doneSets++;
+        }
+      });
+      const pct = totalSets > 0 ? Math.round((doneSets / totalSets) * 100) : 0;
+
+      // 요약 카드 렌더링
+      document.getElementById('daySummaryCard').innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="text-[11px] font-extrabold text-orange-700 uppercase tracking-wider">${day.tab} · ${day.shortTitle}</div>
+            <h2 class="text-lg font-extrabold text-stone-900 mt-0.5">${day.title}</h2>
+            <p class="text-xs text-stone-600 mt-1 leading-relaxed">${day.desc}</p>
+          </div>
+          <div class="shrink-0 text-right bg-white/80 border border-orange-200/70 rounded-2xl px-3 py-2">
+            <div class="text-[10px] font-bold text-stone-500">달성률</div>
+            <div class="text-lg font-extrabold text-orange-600 tabular-nums leading-tight">${pct}%</div>
+          </div>
+        </div>
+        <div class="w-full h-2 bg-white/80 rounded-full overflow-hidden mt-3 border border-orange-200/50">
+          <div class="h-full bg-gradient-to-r from-orange-400 to-orange-500 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+        </div>
+      `;
+
+      // 난이도 코칭 배너 렌더링
+      document.getElementById('levelTipBanner').innerHTML = `
+        <span class="shrink-0 w-6 h-6 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-extrabold">💡</span>
+        <div class="text-xs leading-relaxed text-stone-700">
+          <strong class="text-stone-900">${level.tipTitle}:</strong> ${level.tipText}
+        </div>
+      `;
+
+      // 운동 카드 리스트 렌더링
+      const listEl = document.getElementById('exerciseList');
+      listEl.innerHTML = day.exercises.map((ex, idx) => {
+        const swapped = swappedExercises[ex.id];
+        const activeEx = swapped ? { ...ex, name: swapped.name, equipment: swapped.equipment, svg: swapped.svg || ex.svg, guide: swapped.guide || ex.guide } : ex;
+        const effSets = getEffectiveSets(ex.sets);
+        const effRest = getEffectiveRest(ex.restSec);
+
+        const setButtons = Array.from({ length: effSets }).map((_, sIdx) => {
+          const key = `${ex.id}_${sIdx}`;
+          const isDone = !!completedSets[key];
+          return `
+            <button
+              onclick="toggleSet('${ex.id}', ${sIdx}, ${effRest})"
+              class="flex-1 min-w-[54px] py-2.5 rounded-xl text-xs font-extrabold border transition active:scale-95 ${
+                isDone
+                  ? 'bg-orange-500 text-white border-orange-500 shadow-sm'
+                  : 'bg-[#faf7f2] text-stone-700 border-stone-200 hover:border-orange-300 hover:bg-orange-50'
+              }"
+            >
+              ${isDone ? '✓ 완료' : `${sIdx + 1}세트`}
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <article class="bg-white border ${swapped ? 'border-amber-300' : 'border-stone-200/80'} rounded-3xl p-4 shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                  <span class="text-[10px] font-extrabold text-orange-700 bg-orange-100 px-2 py-0.5 rounded-full">#${idx + 1} ${activeEx.muscle}</span>
+                  ${swapped ? '<span class="text-[10px] font-extrabold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">대안 교체됨</span>' : ''}
+                </div>
+                <h3 class="text-base font-extrabold text-stone-900 leading-snug">${activeEx.name}</h3>
+                <div class="text-xs text-stone-500 mt-0.5">${activeEx.equipment} · ${effSets}세트 × ${ex.reps} · 휴식 ${effRest}초</div>
+              </div>
+            </div>
+
+            <!-- 세트 체크 버튼 -->
+            <div class="flex flex-wrap gap-2 mt-3.5">
+              ${setButtons}
+            </div>
+
+            <!-- 하단 액션 버튼 -->
+            <div class="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-stone-100">
+              <button
+                onclick="openGuideModal('${ex.id}')"
+                class="py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200/80 text-xs font-bold transition active:scale-95 flex items-center justify-center gap-1.5"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                기구 사용법
+              </button>
+              <button
+                onclick="openAltModal('${ex.id}')"
+                class="py-2.5 px-3 rounded-xl bg-stone-100 hover:bg-stone-200/80 text-stone-700 border border-stone-200 text-xs font-bold transition active:scale-95 flex items-center justify-center gap-1.5"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+                ${swapped ? '원래 운동/변경' : '사람 많을 때 대안'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. 사용자 액션 핸들러
+    // =========================================================================
+    function selectLevel(levelId) {
+      if (!LEVELS[levelId] || currentLevelId === levelId) return;
+      currentLevelId = levelId;
+      saveState();
+      renderApp();
+      showToast(`'${LEVELS[levelId].label}' 난이도로 설정했어요.`);
+    }
+
+    function selectProgram(programId) {
+      if (!PROGRAMS[programId] || currentProgramId === programId) return;
+      currentProgramId = programId;
+      currentDayId = PROGRAMS[programId].routines[0].id;
+      saveState();
+      renderApp();
+      showToast(`'${PROGRAMS[programId].label}' 루틴으로 전환했어요.`);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectDay(dayId) {
+      currentDayId = dayId;
+      saveState();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function findExerciseById(exId) {
+      for (const prog of Object.values(PROGRAMS)) {
+        for (const day of prog.routines) {
+          const found = day.exercises.find(e => e.id === exId);
+          if (found) return found;
+        }
+      }
+      return null;
+    }
+
+    function toggleSet(exId, setIdx, restSec) {
+      const key = `${exId}_${setIdx}`;
+      if (completedSets[key]) {
+        delete completedSets[key];
+      } else {
+        completedSets[key] = true;
+        startRestTimer(restSec);
+        showToast(`${setIdx + 1}세트 완료! ${restSec}초 휴식 타이머 시작`);
+      }
+      saveState();
+      renderApp();
+    }
+
+    function openGuideModal(exId) {
+      const ex = findExerciseById(exId);
+      if (!ex) return;
+      const swapped = swappedExercises[ex.id];
+      const active = swapped ? { ...ex, name: swapped.name, svg: swapped.svg || ex.svg, guide: swapped.guide || ex.guide } : ex;
+
+      document.getElementById('modalMuscle').textContent = active.muscle;
+      document.getElementById('modalTitle').textContent = active.name;
+      document.getElementById('modalSvgContainer').innerHTML = `
+        ${getExerciseSvg(active.svg)}
+        <span class="text-[11px] font-semibold text-stone-500 mt-1">기본 자세 & 힘의 방향 참고 이미지</span>
+      `;
+      document.getElementById('modalSetup').textContent = active.guide.setup || '';
+      document.getElementById('modalSteps').innerHTML = (active.guide.steps || []).map(s => `<li>${s}</li>`).join('');
+      document.getElementById('modalBreathing').textContent = active.guide.breathing || '';
+      document.getElementById('modalTips').textContent = active.guide.tips || '';
+
+      openModal('guideModal');
+    }
+
+    function openAltModal(exId) {
+      const ex = findExerciseById(exId);
+      if (!ex) return;
+      const isSwapped = !!swappedExercises[ex.id];
+
+      document.getElementById('altModalTitle').textContent = `${ex.name} 대안 선택`;
+      const body = document.getElementById('altModalBody');
+
+      let html = '';
+      if (isSwapped) {
+        html += `
+          <button onclick="revertExercise('${ex.id}')" class="w-full text-left bg-orange-50 hover:bg-orange-100 border border-orange-200 rounded-2xl p-4 transition active:scale-[0.99]">
+            <div class="text-xs font-extrabold text-orange-700">원래 운동으로 되돌리기</div>
+            <div class="text-sm font-extrabold text-stone-900 mt-0.5">${ex.name}</div>
+            <div class="text-xs text-stone-600 mt-0.5">${ex.equipment}</div>
+          </button>
+        `;
+      }
+
+      if (ex.alternatives && ex.alternatives.length > 0) {
+        html += ex.alternatives.map((alt, idx) => `
+          <button onclick="applyAlternative('${ex.id}', ${idx})" class="w-full text-left bg-white hover:bg-amber-50 border border-stone-200 rounded-2xl p-4 transition active:scale-[0.99]">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-extrabold text-stone-900">${alt.name}</span>
+              <span class="text-[10px] font-bold text-stone-600 bg-stone-100 px-2 py-0.5 rounded-full">${alt.equipment}</span>
+            </div>
+            <p class="text-xs text-stone-600 mt-1.5 leading-relaxed">${alt.tip}</p>
+          </button>
+        `).join('');
+      } else {
+        html += `<p class="text-xs text-stone-500 text-center py-4">등록된 대안 운동이 없어요.</p>`;
+      }
+
+      body.innerHTML = html;
+      openModal('altModal');
+    }
+
+    function applyAlternative(exId, altIdx) {
+      const ex = findExerciseById(exId);
+      if (!ex || !ex.alternatives || !ex.alternatives[altIdx]) return;
+      swappedExercises[exId] = ex.alternatives[altIdx];
+      saveState();
+      closeModal('altModal');
+      renderApp();
+      showToast(`'${ex.alternatives[altIdx].name}'(으)로 교체했어요.`);
+    }
+
+    function revertExercise(exId) {
+      delete swappedExercises[exId];
+      saveState();
+      closeModal('altModal');
+      renderApp();
+      showToast('원래 운동으로 되돌렸어요.');
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-2');
+      }, 2200);
+    }
+
+    // =========================================================================
+    // 8. 휴식 타이머 & 알림음 (Web Audio API)
+    // =========================================================================
+    function updateTimerUI() {
+      const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const secs = String(timerSeconds % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${mins}:${secs}`;
+      document.getElementById('timerPlayIcon').classList.toggle('hidden', timerRunning);
+      document.getElementById('timerPauseIcon').classList.toggle('hidden', !timerRunning);
+    }
+
+    function playBeep() {
+      try {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContext();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.4);
+      } catch (e) {
+        // 오디오 차단 환경 무시
+      }
+    }
+
+    function startRestTimer(seconds) {
+      if (typeof seconds === 'number') {
+        timerSeconds = seconds;
+      }
+      clearInterval(timerInterval);
+      timerRunning = true;
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          updateTimerUI();
+        } else {
+          clearInterval(timerInterval);
+          timerRunning = false;
+          updateTimerUI();
+          playBeep();
+          showToast('휴식 끝! 다음 세트를 시작해 보세요.');
+        }
+      }, 1000);
+    }
+
+    function toggleTimer() {
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        updateTimerUI();
+      } else {
+        if (timerSeconds <= 0) timerSeconds = 60;
+        startRestTimer(timerSeconds);
+      }
+    }
+
+    function adjustTimer(delta) {
+      timerSeconds = Math.max(0, timerSeconds + delta);
+      updateTimerUI();
+    }
+
+    function resetTimer(sec = 60) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerSeconds = sec;
+      updateTimerUI();
+    }
+
+    // =========================================================================
+    // 9. 초기화
+    // =========================================================================
+    // PWA 매니페스트 동적 생성 (단일 파일에서도 홈 화면 아이콘/전체 화면 적용)
+    let deferredInstallPrompt = null;
+
+    function initPwaManifest() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#ea580c"/><g fill="none" stroke="#fff7ed" stroke-width="14" stroke-linecap="round"><line x1="48" y1="96" x2="144" y2="96"/><line x1="56" y1="68" x2="56" y2="124"/><line x1="136" y1="68" x2="136" y2="124"/></g></svg>`;
+        const iconDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(iconSvg)}`;
+
+        const manifest = {
+          name: '헬스 스타트 · 데일리 루틴 & 기구 가이드',
+          short_name: '헬스 스타트',
+          description: '데일리 운동 루틴, 기구 사용법, 대안 운동 추천 및 휴식 타이머',
+          start_url: '.',
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#faf7f2',
+          theme_color: '#faf7f2',
+          icons: [
+            {
+              src: iconDataUrl,
+              sizes: '192x192',
+              type: 'image/svg+xml',
+              purpose: 'any maskable'
+            }
+          ]
+        };
+
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestEl = document.getElementById('pwaManifest');
+        if (manifestEl) {
+          manifestEl.href = URL.createObjectURL(blob);
+        }
+
+        const appleIconEl = document.getElementById('appleTouchIcon');
+        if (appleIconEl) {
+          appleIconEl.href = iconDataUrl;
+        }
+      } catch (e) {
+        console.error('PWA 매니페스트 생성 실패:', e);
+      }
+    }
+
+    function isStandaloneMode() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function setupInstallPrompt() {
+      const installBtn = document.getElementById('installAppBtn');
+      if (!installBtn) return;
+
+      // 이미 앱으로 실행 중이면 설치 버튼 숨김
+      if (isStandaloneMode()) {
+        installBtn.classList.add('hidden');
+        return;
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        installBtn.classList.remove('hidden');
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          if (outcome === 'accepted') {
+            showToast('홈 화면에 앱이 추가되었어요!');
+            installBtn.classList.add('hidden');
+          }
+          deferredInstallPrompt = null;
+        } else {
+          openModal('installModal');
+        }
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        installBtn.classList.add('hidden');
+        showToast('설치 완료! 바탕화면에서 바로 열어보세요.');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initPwaManifest();
+      setupInstallPrompt();
+      loadState();
+      renderApp();
+      updateTimerUI();
+
+      document.getElementById('timerToggleBtn').addEventListener('click', toggleTimer);
+
+      document.getElementById('resetProgressBtn').addEventListener('click', () => {
+        openModal('confirmModal');
+      });
+
+      document.getElementById('confirmResetActionBtn').addEventListener('click', () => {
+        completedSets = {};
+        swappedExercises = {};
+        saveState();
+        closeModal('confirmModal');
+        renderApp();
+        showToast('모든 기록을 초기화했어요.');
+      });
+
+      // 모달 바깥 클릭 시 닫기
+      ['guideModal', 'altModal', 'confirmModal', 'installModal'].forEach(id => {
+        document.getElementById(id).addEventListener('click', e => {
+          if (e.target.id === id) closeModal(id);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
